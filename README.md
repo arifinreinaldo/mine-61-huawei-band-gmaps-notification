@@ -6,6 +6,10 @@ Band Relay reads the Google Maps navigation notification on your Android phone. 
 
 The Band 7 cannot install third-party apps. So this app runs on the phone only, and you cannot change the band screen or its icon.
 
+## Supported bands
+
+The Huawei Band 7 is the only band tested. Newer bands should also work, because Huawei Health forwards the notifications, but nobody has tested them.
+
 ## What works
 
 - Walk steps of a public transport route show on the band.
@@ -47,6 +51,10 @@ Then turn notification access off and on again.
 ## Privacy
 
 The app reads Google Maps navigation notifications only. It saves them in a log file (`trip.jsonl`) and saves the direction pictures in its own folder on the phone. This log contains your stop names. The app uses the network only for the LTA alerts.
+
+## License
+
+[GPL-3.0](LICENSE). If you share a changed version, you must publish its source code under the same license.
 
 ---
 
