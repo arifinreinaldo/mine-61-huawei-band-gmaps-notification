@@ -30,11 +30,9 @@ I would love your help: test a full trip or a newer band, or solve one of these.
 - **Turn arrows.** Maps gives the direction only as a picture, so the app must recognise it. The app already saves these pictures (`icon_*.png`).
 - **Delivery.** The band sometimes misses a notification, and the app cannot know it.
 
-What I checked: the Huawei Wear Engine SDK sends text and up to three buttons, with no icon or layout fields. I did not try it on a device. I also did not try [Gadgetbridge](https://gadgetbridge.org), which replaces Huawei Health.
-
 ## Build
 
-There is no ready-made APK. To build one, you need JDK 17 and the Android SDK (platform 36). The app needs Android 8 or later.
+ The app needs Android 8 or later.
 
 ```
 ./gradlew testDebugUnitTest assembleDebug
