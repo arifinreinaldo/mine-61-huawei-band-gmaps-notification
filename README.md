@@ -21,6 +21,17 @@ The Huawei Band 7 is the only band tested. Newer bands should also work, because
 - MRT (Singapore train) disruption alerts. They need a free [LTA DataMall](https://datamall.lta.gov.sg) key, and they do not start on a POCO phone.
 - Turn arrows for walking and driving.
 
+## Help wanted
+
+If you know a way to solve one of these, please open an issue or a pull request.
+
+- **Custom icon.** The band shows a generic message icon. It ignores the app icon.
+- **Custom layout.** The band shows a title, a body and a delete button in a fixed layout. Colours, fonts and images cannot change.
+- **Turn arrows.** Maps gives the direction only as a picture, so the app must recognise it.
+- **Delivery.** The band sometimes misses a notification, and the app cannot know it.
+
+What I checked: the Huawei Wear Engine SDK sends text and up to three buttons, with no icon or layout fields. I did not try it on a device. I also did not try [Gadgetbridge](https://gadgetbridge.org), which replaces Huawei Health.
+
 ## Build
 
 You need JDK 17 and the Android SDK (platform 36). The app needs Android 8 or later.
