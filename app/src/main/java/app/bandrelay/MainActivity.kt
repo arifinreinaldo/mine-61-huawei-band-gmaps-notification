@@ -23,6 +23,11 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!agreed(this)) {
+            startActivity(Intent(this, IntroActivity::class.java))
+            finish()
+            return
+        }
         headline = text(android.R.style.TextAppearance_DeviceDefault_Large).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
@@ -49,17 +54,21 @@ class MainActivity : Activity() {
         column.add(Button(this).apply {
             text = "Send test to band"
             setOnClickListener {
-                val sent = Relay.post(context, "Band Relay test ${tests + 1}", "Walk 4 min to your stop")
+                val sent = Relay.post(context, "Band Notify test ${tests + 1}", "Walk 4 min to your stop")
                 result.text = if (sent) "Test ${++tests} sent. Check your band."
-                else "Not sent. Allow notifications for Band Relay first."
+                else "Not sent. Allow notifications for Band Notify first."
                 refresh()
             }
         }, 24)
         column.add(result, 8)
         column.add(text(android.R.style.TextAppearance_DeviceDefault_Small).apply {
-            text = "Nothing on the band? In Huawei Health, open your band's notification settings and turn on Band Relay."
+            text = "Nothing on the band? In Huawei Health, open your band's notification settings and turn on Band Notify."
         }, 8)
-        if (BuildConfig.LTA_KEY.isEmpty()) {
+        column.add(Button(this).apply {
+            text = "How it works"
+            setOnClickListener { startActivity(Intent(context, IntroActivity::class.java)) }
+        }, 24)
+        if (BuildConfig.DEBUG && BuildConfig.LTA_KEY.isEmpty()) {
             column.add(text(android.R.style.TextAppearance_DeviceDefault_Small).apply {
                 text = "MRT disruption alerts are off. This build has no LTA key."
             }, 24)

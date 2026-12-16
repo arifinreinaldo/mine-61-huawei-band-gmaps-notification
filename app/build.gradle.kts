@@ -5,10 +5,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// The LTA key stays in local.properties. Without a key the app builds with an empty value.
-val ltaKey: String = Properties().apply {
+// Keys and signing passwords stay in local.properties, which git ignores.
+val local = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-}.getProperty("lta.key", "")
+}
 
 android {
     namespace = "app.bandrelay"
@@ -16,10 +16,30 @@ android {
     defaultConfig {
         applicationId = "app.bandrelay"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-        buildConfigField("String", "LTA_KEY", "\"$ltaKey\"")
+    }
+    // Without store.file the release build is unsigned.
+    signingConfigs {
+        local.getProperty("store.file")?.let { path ->
+            create("release") {
+                storeFile = rootProject.file(path)
+                storePassword = local.getProperty("store.password")
+                keyAlias = local.getProperty("key.alias")
+                keyPassword = local.getProperty("key.password")
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            buildConfigField("String", "LTA_KEY", "\"${local.getProperty("lta.key", "")}\"")
+        }
+        release {
+            // A key in a published APK can be extracted, so the store build has none.
+            buildConfigField("String", "LTA_KEY", "\"\"")
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
     buildFeatures { buildConfig = true }
     compileOptions {

@@ -24,6 +24,7 @@ class MapsListener : NotificationListenerService() {
     private var lastLog: String? = null
     private var transit = false
     private val alerted = mutableSetOf<String>()
+    private var repeat: Runnable? = null
 
     // Maps can remove and re-post its notification under a new ID mid-trip, in either order.
     // shortcut: a new trip started within 5 s of the last one keeps the old gate; tune from the "removed" log lines.
@@ -33,6 +34,7 @@ class MapsListener : NotificationListenerService() {
         append(JSONObject().put("endTrip", ended))
         if (ended) {
             gate.reset()
+            stopRepeat()
             Relay.cancel(this)
             transit = false
             handler.removeCallbacks(poll)
@@ -52,7 +54,8 @@ class MapsListener : NotificationListenerService() {
 
     @Suppress("DEPRECATION")
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (!isMapsNav(sbn)) return
+        // Read nothing before the user agrees to the disclosure in the intro.
+        if (!isMapsNav(sbn) || !agreed(this)) return
         handler.removeCallbacks(endTrip)
         // A throw here would kill the process mid-trip, so log it instead.
         runCatching { handle(sbn) }.onFailure { append(JSONObject().put("error", it.toString())) }
@@ -76,7 +79,20 @@ class MapsListener : NotificationListenerService() {
         )
         log(sbn, fields.viewTexts, views.exceptionOrNull())
         val step = stepOf(fields) ?: return
-        if (enabled() && gate.accept(step)) Relay.post(this, step.title, step.body)
+        if (!enabled() || !gate.accept(step)) return
+        stopRepeat() // A newer step must not be overwritten by an older one.
+        if (Relay.post(this, step.title, step.body) && step.getOff) buzzAgain(step, 2)
+    }
+
+    // The band has one fixed buzz per notification, so a get-off step is posted three times.
+    private fun buzzAgain(step: Step, times: Int) {
+        repeat = Runnable {
+            if (enabled() && Relay.post(this, step.title, step.body) && times > 1) buzzAgain(step, times - 1)
+        }.also { handler.postDelayed(it, 3_000) }
+    }
+
+    private fun stopRepeat() {
+        repeat?.let(handler::removeCallbacks)
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
@@ -151,6 +167,7 @@ class MapsListener : NotificationListenerService() {
 
     // The turn direction exists only in this picture. Each distinct one is saved once, named by its pixels.
     private fun saveIcon(n: Notification): String? {
+        if (!BuildConfig.DEBUG) return null
         val drawable = n.getLargeIcon()?.loadDrawable(this) ?: return null
         val bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
         drawable.setBounds(0, 0, 96, 96)
@@ -163,7 +180,9 @@ class MapsListener : NotificationListenerService() {
         return name
     }
 
+    // The trip log holds stop names, so only the debug build writes it.
     private fun append(entry: JSONObject) {
+        if (!BuildConfig.DEBUG) return
         runCatching {
             entry.put("time", LocalDateTime.now().toString())
             File(getExternalFilesDir(null) ?: filesDir, "trip.jsonl").appendText("$entry\n")

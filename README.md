@@ -1,8 +1,8 @@
-# Band Relay: Google Maps route steps on a Huawei Band 7
+# Band Notify: Google Maps route steps on a Huawei Band 7
 
 Other watches can show a route. My Huawei Band 7 could not, so I made this app.
 
-Band Relay reads the Google Maps navigation notification on your Android phone. For each new step, it posts a short notification, and Huawei Health sends it to the band. It shows text, not a map.
+Band Notify reads the Google Maps navigation notification on your Android phone. For each new step, it posts a short notification, and Huawei Health sends it to the band. It shows text, not a map.
 
 The Band 7 cannot install third-party apps, so this app runs on the phone only. You cannot change the band screen or its icon.
 
@@ -14,9 +14,11 @@ The Huawei Band 7 is the only band tested. Newer bands may also work, because Hu
 
 - Walk steps of a public transport route show on the band.
 - The notification goes away when you exit navigation.
+- A short intro explains the app before it reads anything.
 
 ## Not verified or not done
 
+- Three buzzes at a get-off step. The app posts the step three times, 3 seconds apart, but nobody has tested this on a band.
 - A full bus and train trip. The "get off" alert looks for English text from Maps, and no real trip confirmed it.
 - MRT (Singapore train) disruption alerts. They need a free [LTA DataMall](https://datamall.lta.gov.sg) key, and they do not start on a POCO phone.
 - Turn arrows for walking and driving.
@@ -40,17 +42,17 @@ I would love your help: test a full trip or a newer band, or solve one of these.
 
 On Windows, use `gradlew.bat`. The APK is `app/build/outputs/apk/debug/app-debug.apk`.
 
-For the MRT alerts, add `lta.key=YOUR_KEY` to `local.properties`. The build puts the key into the APK, so do not share that APK.
+For the MRT alerts, add `lta.key=YOUR_KEY` to `local.properties`. Only the debug build uses the key. It puts the key into the APK, so do not share that APK. For a release build, see [docs/play-store.md](docs/play-store.md).
 
 ## Setup on the phone
 
-1. Install the APK, open **Band Relay** and allow notifications.
+1. Install the APK, open **Band Notify**, read the intro and allow notifications.
 2. Tap **Turn on notification access**. If Android blocks it, open App info, tap the menu, then **Allow restricted settings**.
-3. In Huawei Health, open the notification settings of your band and turn on **Band Relay**.
+3. In Huawei Health, open the notification settings of your band and turn on **Band Notify**.
 4. Tap **Send test to band**.
 5. Start a public transport route in Google Maps.
 
-On Xiaomi and POCO phones, also do this for **Band Relay** and **Huawei Health**:
+On Xiaomi and POCO phones, also do this for **Band Notify** and **Huawei Health**:
 
 - Turn on **Autostart**.
 - Set the battery saver to **No restrictions**.
@@ -59,7 +61,7 @@ Then turn notification access off and on again.
 
 ## Privacy
 
-The app reads Google Maps navigation notifications only. It saves their text (`trip.jsonl`) and the direction pictures in `Android/data/app.bandrelay/files`. It never clears this log, which can contain your stop names, so check it before you share it. The app uses the network only for the LTA alerts.
+The app reads Google Maps navigation notifications only. The debug build saves their text (`trip.jsonl`) and the direction pictures in `Android/data/app.bandrelay/files`. It never clears this log, which can contain your stop names, so check it before you share it. The release build saves no log and has no internet access. See the [privacy policy](docs/privacy.md).
 
 ## License
 
